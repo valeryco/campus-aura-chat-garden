@@ -16,12 +16,16 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        review: "bg-review-foreground text-review-soft shadow-sm hover:bg-review-foreground/90",
+        retry: "border border-destructive/30 bg-card text-destructive shadow-sm hover:bg-destructive-soft",
+        sidebar: "justify-start border border-sidebar-border bg-card text-sidebar-foreground shadow-sm hover:bg-sidebar-accent",
       },
       size: {
         default: "h-9 px-4 py-2",
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-10 rounded-md px-8",
         icon: "h-9 w-9",
+        "icon-sm": "h-8 w-8 rounded-lg",
       },
     },
     defaultVariants: {

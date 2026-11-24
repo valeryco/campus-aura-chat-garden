@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Assistant logic (anonymization, human-review classification, mock knowledge, pipeline) lives as pure functions in `src/lib/assistant/`; UI in `src/components/assistant/` only renders it. Why: keeps the prototype's rules testable and swappable for a real model later.
+- Responses are simulated client-side and conversations persist in localStorage; there is no backend or AI model yet. Why: the brief asks for a visual prototype before any real integration.
