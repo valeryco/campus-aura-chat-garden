@@ -1,8 +1,9 @@
-import { AlertTriangle, BookOpen, HelpCircle, MessageSquarePlus, PenLine, RotateCw, ShieldCheck, UserRoundCheck } from "lucide-react";
+import { AlertTriangle, BookOpen, ExternalLink, Globe, HelpCircle, MessageSquarePlus, PenLine, RotateCw, ShieldCheck, UserRoundCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { anonymize } from "@/lib/assistant/anonymize";
 import { REVIEW_LABELS } from "@/lib/assistant/classify";
+import { ASSISTANT } from "@/lib/assistant/config";
 import { PrivacyCompare } from "./PrivacyCompare";
 
 const FLOW = [
@@ -10,7 +11,8 @@ const FLOW = [
   { icon: PenLine, title: "Escribes tu pregunta", text: "Aura detecta en vivo si incluiste datos personales." },
   { icon: ShieldCheck, title: "Se ocultan tus datos", text: "Nombre, documento, correo y teléfono se reemplazan por etiquetas antes de enviar." },
   { icon: UserRoundCheck, title: "Se evalúa si requiere una persona", text: "Temas sensibles se derivan a un asesor, sin respuesta definitiva de IA." },
-  { icon: BookOpen, title: "Respuesta con o sin fuentes", text: "Si hay documentos oficiales, se citan y puedes abrirlos." },
+  { icon: Globe, title: "Busca en fuentes oficiales", text: "Consulta el portal de la Sede Medellín, sus dependencias, facultades y documentos enlazados." },
+  { icon: BookOpen, title: "Responde solo con lo verificado", text: "Cita cada fuente con enlace directo. Si no hay información suficiente, lo dice." },
   { icon: AlertTriangle, title: "Aviso de confiabilidad", text: "Cada respuesta indica si tiene respaldo y sus límites." },
   { icon: RotateCw, title: "Si algo falla, reintentas", text: "Un mensaje claro y un botón para intentar de nuevo." },
 ];
@@ -49,6 +51,27 @@ export function HowItWorks() {
               </li>
             ))}
           </ol>
+
+          <section className="rounded-xl border border-source/25 bg-source-soft p-4">
+            <h3 className="mb-1 text-sm font-semibold text-source-foreground">Fuente principal de información</h3>
+            <p className="text-sm leading-6 text-source-foreground/90">
+              El portal oficial de la {ASSISTANT.organization} y los sitios de la Universidad enlazados desde él: facultades,
+              dependencias, reglamentos, acuerdos, resoluciones e instructivos.
+            </p>
+            <ul className="mt-2 space-y-1 text-xs leading-5 text-source-foreground/90">
+              <li>• Prioriza la normativa oficial vigente y avisa cuando un documento fue modificado o derogado.</li>
+              <li>• Separa la información oficial de la que no pudo verificar.</li>
+              <li>• No inventa datos: si no encuentra información suficiente, lo indica.</li>
+            </ul>
+            <a
+              href={ASSISTANT.portalUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-source-foreground underline-offset-4 hover:underline"
+            >
+              medellin.unal.edu.co <ExternalLink className="size-3" />
+            </a>
+          </section>
 
           <section>
             <h3 className="mb-3 text-sm font-semibold">Antes y después de la anonimización</h3>

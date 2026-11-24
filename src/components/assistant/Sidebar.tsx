@@ -113,7 +113,7 @@ export function Sidebar({ conversations, activeId, onSelect, onNew, onDelete, on
           <span className="flex size-8 items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold">LG</span>
           <div className="min-w-0 text-sm leading-tight">
             <div className="truncate font-medium">Estudiante</div>
-            <div className="truncate text-xs text-muted-foreground">Ingeniería · 5.º semestre</div>
+            <div className="truncate text-xs text-muted-foreground">Facultad de Minas · Pregrado</div>
           </div>
         </div>
       </div>

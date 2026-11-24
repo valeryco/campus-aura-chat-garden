@@ -24,10 +24,29 @@ interface AssistantBase {
   trace: Trace;
 }
 
+/**
+ * official: respaldada por fuentes institucionales.
+ * general: orientación general sin fuentes (no verificada).
+ * insufficient: no hay información oficial suficiente; no se inventa respuesta.
+ */
+export type Coverage = "official" | "general" | "insufficient";
+
+export interface Notice {
+  type: "discrepancia" | "vigencia";
+  text: string;
+}
+
 export interface AnswerMessage extends AssistantBase {
   kind: "answer";
+  coverage: Coverage;
   paragraphs: string[];
   sources: SourceDoc[];
+  /** Avisos de normas modificadas, derogadas o contradictorias. */
+  notices: Notice[];
+  /** Partes de la respuesta que no pudieron verificarse en fuentes oficiales. */
+  unverified: string[];
+  /** Dónde consultar directamente cuando falta información. */
+  suggestions: { label: string; url: string }[];
 }
 
 export interface ReviewMessage extends AssistantBase {

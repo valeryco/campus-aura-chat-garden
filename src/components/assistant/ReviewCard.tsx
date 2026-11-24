@@ -1,4 +1,4 @@
-import { CalendarClock, CheckCircle2, Mail, MessageCircle, UserRoundCheck } from "lucide-react";
+import { CalendarClock, CheckCircle2, ExternalLink, Mail, MessageCircle, Scale, UserRoundCheck } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,11 +9,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { REVIEW_LABELS } from "@/lib/assistant/classify";
+import { REVIEW_LABELS, type ReviewCategory } from "@/lib/assistant/classify";
+import { DOCS, PORTALS } from "@/lib/assistant/knowledge";
 import type { ReviewMessage } from "@/lib/assistant/types";
 import { cn } from "@/lib/utils";
 import { RedactedText } from "./text";
 import { TraceDetails } from "./TraceDetails";
+
+/** Referencia oficial para que la persona consulte por su cuenta (no es una respuesta). */
+const RELATED: Record<ReviewCategory, { label: string; url: string }> = {
+  calificaciones: { label: DOCS.estatuto.file, url: DOCS.estatuto.url },
+  permanencia: { label: DOCS.estatuto.file, url: DOCS.estatuto.url },
+  decision_persona: { label: DOCS.estatuto.file, url: DOCS.estatuto.url },
+  financiero: PORTALS.contacto,
+  salud: PORTALS.contacto,
+};
 
 const CHANNELS = [
   { id: "chat", label: "Chat con un asesor", detail: "Respuesta en menos de 2 h hábiles", icon: MessageCircle },
@@ -49,8 +59,17 @@ export function ReviewCard({
               </span>
             </div>
             <p className="text-sm leading-6 text-review-foreground/90">
-              {info.reason} Por eso Aura no genera una respuesta definitiva y te conecta con una persona de la universidad.
+              {info.reason} Por eso Aura no genera una respuesta definitiva y te conecta con una persona de la Sede Medellín.
             </p>
+            <a
+              href={RELATED[msg.category].url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 pt-1 text-xs font-medium text-review-foreground underline-offset-4 hover:underline"
+            >
+              <Scale className="size-3.5" /> Consulta oficial relacionada: {RELATED[msg.category].label}
+              <ExternalLink className="size-3" />
+            </a>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t border-review/30 bg-card/60 px-4 py-3">

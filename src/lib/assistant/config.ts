@@ -1,9 +1,10 @@
 /** Identidad visible del asistente. Cambiar aquí actualiza toda la interfaz. */
 export const ASSISTANT = {
   name: "Aura",
-  organization: "Universidad",
+  organization: "Universidad Nacional de Colombia · Sede Medellín",
+  portalUrl: "https://medellin.unal.edu.co/",
   audience: "estudiantes",
-  tagline: "Tu asistente académico: trámites, fechas y servicios universitarios.",
+  tagline: "Resuelvo dudas sobre trámites, fechas y servicios de la Sede Medellín con información oficial de la Universidad.",
 } as const;
 
 export const AI_LIMITS_NOTICE =

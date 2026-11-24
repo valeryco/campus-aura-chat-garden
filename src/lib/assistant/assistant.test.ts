@@ -3,6 +3,7 @@ import { anonymize } from "./anonymize";
 import { classifyReview } from "./classify";
 import { sourcesDisclaimer } from "./disclaimers";
 import { makeUserMessage, respond } from "./engine";
+import { KNOWLEDGE } from "./knowledge";
 
 describe("anonimización", () => {
   it("reemplaza nombre, documento, correo y teléfono por etiquetas", () => {
@@ -52,5 +53,39 @@ describe("avisos de confiabilidad", () => {
     expect(sourcesDisclaimer([])).toBe(
       "Respuesta generada con IA sin fuentes: no la uses para decisiones importantes.",
     );
+  });
+});
+
+describe("fuentes institucionales", () => {
+  it("toda fuente citada es un sitio oficial de la Universidad Nacional", () => {
+    for (const k of KNOWLEDGE) {
+      for (const s of k.sources) expect(new URL(s.url).hostname).toMatch(/(^|\.)unal\.edu\.co$/);
+    }
+  });
+
+  it("cada cita [n] corresponde a una fuente existente", () => {
+    for (const k of KNOWLEDGE) {
+      const text = [...k.answer, ...(k.notices ?? []).map((n) => n.text)].join(" ");
+      for (const m of text.matchAll(/\[(\d+)\]/g)) {
+        expect(Number(m[1])).toBeLessThanOrEqual(k.sources.length);
+      }
+    }
+  });
+
+  it("sin información oficial suficiente no inventa respuesta", () => {
+    const msg = respond(makeUserMessage("¿Cuál es el menú del restaurante universitario hoy?"));
+    expect(msg.kind === "answer" && msg.coverage).toBe("insufficient");
+    expect(msg.kind === "answer" && msg.sources).toEqual([]);
+  });
+
+  it("señala la diferencia entre calendarios y prioriza el de la Sede", () => {
+    const msg = respond(makeUserMessage("¿Cuándo terminan las clases este semestre 2026-2?"));
+    expect(msg.kind === "answer" && msg.notices.some((n) => n.type === "discrepancia")).toBe(true);
+  });
+
+  it("la orientación sin fuentes queda marcada como no verificada", () => {
+    const msg = respond(makeUserMessage("Dame consejos para estudiar en parciales"));
+    expect(msg.kind === "answer" && msg.coverage).toBe("general");
+    expect(msg.kind === "answer" && msg.paragraphs).toEqual([]);
   });
 });

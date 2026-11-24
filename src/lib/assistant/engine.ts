@@ -1,6 +1,6 @@
 import { anonymize } from "./anonymize";
 import { classifyReview } from "./classify";
-import { findGeneral, findKnowledge } from "./knowledge";
+import { findGeneral, findKnowledge, INSUFFICIENT } from "./knowledge";
 import type { AssistantMessage, UserMessage } from "./types";
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -29,22 +29,45 @@ export function respond(
   if (opts.forceError) {
     return { ...base, kind: "error", trace: { piiCount, review: null, sourcesCount: 0 } };
   }
+  const trace = (n: number) => ({ piiCount, review: null, sourcesCount: n });
   const kb = findKnowledge(query);
   if (kb) {
     return {
       ...base,
       kind: "answer",
+      coverage: "official",
       paragraphs: kb.answer,
       sources: kb.sources,
-      trace: { piiCount, review: null, sourcesCount: kb.sources.length },
+      notices: kb.notices ?? [],
+      unverified: kb.unverified ?? [],
+      suggestions: [],
+      trace: trace(kb.sources.length),
+    };
+  }
+  const general = findGeneral(query);
+  if (general) {
+    return {
+      ...base,
+      kind: "answer",
+      coverage: "general",
+      paragraphs: [],
+      sources: [],
+      notices: [],
+      unverified: general.answer,
+      suggestions: general.suggestions ?? [],
+      trace: trace(0),
     };
   }
   return {
     ...base,
     kind: "answer",
-    paragraphs: findGeneral(query),
+    coverage: "insufficient",
+    paragraphs: INSUFFICIENT.answer,
     sources: [],
-    trace: { piiCount, review: null, sourcesCount: 0 },
+    notices: [],
+    unverified: [],
+    suggestions: INSUFFICIENT.suggestions,
+    trace: trace(0),
   };
 }
 

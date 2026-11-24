@@ -42,9 +42,11 @@ export function HighlightedOriginal({ text, values }: { text: string; values: st
 export function RichParagraph({
   text,
   onCite,
+  className,
 }: {
   text: string;
   onCite?: (index: number) => void;
+  className?: string;
 }) {
   const tokens = text.split(/(\*\*[^*]+\*\*|\[\d+\]|\n)/g);
   const out: ReactNode[] = tokens.map((t, i) => {
@@ -67,5 +69,5 @@ export function RichParagraph({
     }
     return <Fragment key={i}>{t}</Fragment>;
   });
-  return <p className="leading-7">{out}</p>;
+  return <p className={className ?? "leading-7"}>{out}</p>;
 }

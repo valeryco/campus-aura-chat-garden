@@ -17,15 +17,15 @@ import { useAssistant } from "@/lib/assistant/use-assistant";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Aura · Asistente académico con IA" },
+      { title: "Aura · Asistente IA para la UNAL Sede Medellín" },
       {
         name: "description",
-        content: "Prototipo navegable de Aura: protege tus datos, cita fuentes oficiales y deriva temas sensibles a una persona.",
+        content: "Prototipo de Aura, asistente con IA para estudiantes de la UNAL Sede Medellín: cita fuentes oficiales, protege tus datos y deriva temas sensibles a una persona.",
       },
-      { property: "og:title", content: "Aura · Asistente académico con IA" },
+      { property: "og:title", content: "Aura · Asistente IA para la UNAL Sede Medellín" },
       {
         property: "og:description",
-        content: "Prototipo navegable de Aura: protege tus datos, cita fuentes oficiales y deriva temas sensibles a una persona.",
+        content: "Prototipo de Aura, asistente con IA para estudiantes de la UNAL Sede Medellín: cita fuentes oficiales, protege tus datos y deriva temas sensibles a una persona.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -122,6 +122,7 @@ function Index() {
             )}
             <div className="flex items-center gap-2 px-2">
               <span className="font-semibold">{ASSISTANT.name}</span>
+              <span className="hidden text-sm text-muted-foreground lg:inline">{ASSISTANT.organization}</span>
               <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Prototipo</span>
             </div>
           </div>

@@ -3,7 +3,7 @@ import { makeUserMessage, respond, titleFrom, uid } from "./engine";
 import { seedConversations } from "./seed";
 import { PIPELINE_STEPS, type Conversation, type ReviewMessage, type UserMessage } from "./types";
 
-const KEY = "aura-prototype-v1";
+const KEY = "aura-prototype-v2-unal";
 const STEP_MS = 700;
 
 export interface Pending {
