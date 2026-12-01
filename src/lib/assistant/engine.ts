@@ -71,6 +71,18 @@ export function respond(
   };
 }
 
+/** Respuesta del modelo de IA: orientación general, siempre marcada como no verificada. */
+export function withModelText(reply: AssistantMessage, text: string): AssistantMessage {
+  if (reply.kind !== "answer" || reply.coverage === "official") return reply;
+  return {
+    ...reply,
+    coverage: "general",
+    paragraphs: [],
+    unverified: text.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean),
+    suggestions: reply.suggestions.length ? reply.suggestions : INSUFFICIENT.suggestions,
+  };
+}
+
 export function titleFrom(text: string): string {
   const redacted = anonymize(text).redacted.replace(/\s+/g, " ").trim();
   return redacted.length > 42 ? `${redacted.slice(0, 40).trimEnd()}…` : redacted || "Nuevo chat";

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { makeUserMessage, respond, titleFrom, uid } from "./engine";
+import { useServerFn } from "@tanstack/react-start";
+import { askAura } from "./ai.functions";
+import { makeUserMessage, respond, titleFrom, uid, withModelText } from "./engine";
 import { seedConversations } from "./seed";
 import { PIPELINE_STEPS, type Conversation, type ReviewMessage, type UserMessage } from "./types";
 
@@ -17,6 +19,7 @@ export function useAssistant() {
   const [pending, setPending] = useState<Pending | null>(null);
   const [failNext, setFailNext] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const ask = useServerFn(askAura);
 
   useEffect(() => {
     let data: Conversation[] | null = null;
@@ -46,8 +49,17 @@ export function useAssistant() {
         timers.current.push(setTimeout(() => setPending({ conversationId, step: i }), STEP_MS * i));
       });
       timers.current.push(
-        setTimeout(() => {
-          const reply = respond(user, { forceError });
+        setTimeout(async () => {
+          let reply = respond(user, { forceError });
+          if (reply.kind === "answer" && reply.coverage !== "official") {
+            try {
+              const r = await ask({ data: { query: user.anon.redacted } });
+              reply =
+                "text" in r ? withModelText(reply, r.text) : { ...reply, kind: "error" as const };
+            } catch {
+              reply = { id: reply.id, role: "assistant", replyTo: reply.replyTo, createdAt: reply.createdAt, kind: "error", trace: reply.trace };
+            }
+          }
           update(conversationId, (c) => ({
             ...c,
             updatedAt: Date.now(),
@@ -57,7 +69,7 @@ export function useAssistant() {
         }, STEP_MS * PIPELINE_STEPS.length),
       );
     },
-    [update],
+    [ask, update],
   );
 
   const send = useCallback(
