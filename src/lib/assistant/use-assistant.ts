@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { askAura } from "./ai.functions";
+import { askAura, getFreeModels } from "./ai.functions";
+import { DEFAULT_MODEL, type FreeModel } from "./free-models";
 import { makeUserMessage, respond, titleFrom, uid, withModelText } from "./engine";
 import { seedConversations } from "./seed";
 import { PIPELINE_STEPS, type Conversation, type ReviewMessage, type UserMessage } from "./types";
@@ -20,6 +21,27 @@ export function useAssistant() {
   const [failNext, setFailNext] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const ask = useServerFn(askAura);
+  const loadModels = useServerFn(getFreeModels);
+  const [models, setModels] = useState<FreeModel[] | null>(null);
+  const [model, setModelState] = useState(DEFAULT_MODEL);
+  const modelRef = useRef(DEFAULT_MODEL);
+  const setModel = useCallback((id: string) => {
+    modelRef.current = id;
+    setModelState(id);
+    localStorage.setItem(KEY + "-model", id);
+  }, []);
+
+  useEffect(() => {
+    const saved = localStorage.getItem(KEY + "-model");
+    loadModels()
+      .then((r) => {
+        setModels(r.models);
+        const ids = r.models.map((m) => m.id);
+        const pick = saved && ids.includes(saved) ? saved : ids.includes(DEFAULT_MODEL) ? DEFAULT_MODEL : ids[0];
+        if (pick) { modelRef.current = pick; setModelState(pick); }
+      })
+      .catch(() => setModels([]));
+  }, [loadModels]);
 
   useEffect(() => {
     let data: Conversation[] | null = null;
@@ -53,11 +75,13 @@ export function useAssistant() {
           let reply = respond(user, { forceError });
           if (reply.kind === "answer" && reply.coverage !== "official") {
             try {
-              const r = await ask({ data: { query: user.anon.redacted } });
+              const r = await ask({ data: { query: user.anon.redacted, model: modelRef.current } });
               reply =
-                "text" in r ? withModelText(reply, r.text) : { ...reply, kind: "error" as const };
+                "text" in r
+                  ? withModelText(reply, r.text)
+                  : { id: reply.id, role: "assistant", replyTo: reply.replyTo, createdAt: reply.createdAt, kind: "error", reason: r.error, trace: reply.trace };
             } catch {
-              reply = { id: reply.id, role: "assistant", replyTo: reply.replyTo, createdAt: reply.createdAt, kind: "error", trace: reply.trace };
+              reply = { id: reply.id, role: "assistant", replyTo: reply.replyTo, createdAt: reply.createdAt, kind: "error", reason: "connection", trace: reply.trace };
             }
           }
           update(conversationId, (c) => ({
@@ -166,6 +190,9 @@ export function useAssistant() {
     reset,
     failNext,
     setFailNext,
+    models,
+    model,
+    setModel,
   };
 }
 

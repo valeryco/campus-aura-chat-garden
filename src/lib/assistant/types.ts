@@ -57,6 +57,7 @@ export interface ReviewMessage extends AssistantBase {
 
 export interface ErrorMessage extends AssistantBase {
   kind: "error";
+  reason?: "unavailable" | "rate_limit" | "connection" | "not_free";
 }
 
 export type AssistantMessage = AnswerMessage | ReviewMessage | ErrorMessage;

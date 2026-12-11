@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Composer } from "@/components/assistant/Composer";
 import { EmptyState } from "@/components/assistant/EmptyState";
 import { HowItWorks } from "@/components/assistant/HowItWorks";
+import { ModelPicker } from "@/components/assistant/ModelPicker";
 import { MessageList } from "@/components/assistant/MessageList";
 import { ScenariosMenu } from "@/components/assistant/ScenariosMenu";
 import { Sidebar } from "@/components/assistant/Sidebar";
@@ -127,6 +128,7 @@ function Index() {
             </div>
           </div>
           <div className="flex items-center gap-1">
+            <ModelPicker models={a.models} value={a.model} onChange={a.setModel} disabled={a.busy} />
             <HowItWorks />
             <ScenariosMenu onPick={pick} onReset={() => { a.reset(); setDraft(""); }} />
           </div>

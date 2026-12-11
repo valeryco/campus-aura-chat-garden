@@ -31,4 +31,5 @@ use the editor.
 
 ## Project rules
 - Assistant logic (anonymization, human-review classification, mock knowledge, pipeline) lives as pure functions in `src/lib/assistant/`; UI in `src/components/assistant/` only renders it. Why: keeps the prototype's rules testable and swappable for a real model later.
-- Responses are simulated client-side and conversations persist in localStorage; there is no backend or AI model yet. Why: the brief asks for a visual prototype before any real integration.
+- Non-official answers come from OpenRouter free models via `@openrouter/sdk` in `ai.server.ts`; the free rule lives in `free-models.ts` and is re-checked server-side before each call. Why: user requires zero-cost models only and the key stays server-side.
+- Conversations persist in localStorage. Why: prototype without accounts.
