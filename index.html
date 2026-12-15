@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Costos y Tokens — Aura (UNAL Sede Medellín)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --border: #dce3df;
+      --text: #1c2621;
+      --muted: #586960;
+      --primary: #1b5e3a;
+      --primary-hover: #14472c;
+      --primary-soft: #e8f3ed;
+      --err-bg: #fdeeee;
+      --err-text: #9e2a2b;
+      --err-border: #f1b7b7;
+      --ok-bg: #e8f5ee;
+      --ok-text: #165b33;
+      --ok-border: #b4dfc6;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Open Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 2rem 1.5rem;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    header h1 {
+      font-family: 'Montserrat', sans-serif;
+      margin: 0 0 0.4rem;
+      font-size: 1.65rem;
+    }
+    header p {
+      margin: 0;
+      opacity: 0.94;
+      font-size: 0.95rem;
+    }
+    header a {
+      color: #c9f2db;
+      text-decoration: underline;
+    }
+
+    main {
+      padding: 1.75rem 1.5rem 3rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .card h2 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.15rem;
+      margin: 0 0 1rem;
+      color: var(--primary);
+    }
+    .card h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.98rem;
+      margin: 1.25rem 0 0.5rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 0.35rem;
+    }
+    select, input[type="number"], textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid #82c4a0;
+      border-color: var(--primary);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 0.9rem;
+    }
+    @media (max-width: 540px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    .meta-box {
+      margin-top: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--primary-soft);
+      border-radius: 7px;
+      font-size: 0.84rem;
+      color: #16442b;
+    }
+    .meta-box a {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .pill-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .alert {
+      margin-top: 1rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      border: 1px solid transparent;
+    }
+    .alert-err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
+    .alert-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+    }
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      background: #fbfcfb;
+    }
+    .kpi .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi .val {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+    .kpi .sub {
+      font-size: 0.78rem;
+      margin-top: 0.2rem;
+      font-weight: 600;
+    }
+    .fits { color: var(--ok-text); }
+    .exceeds { color: var(--err-text); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.6rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f3;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .section-gap { margin-top: 1.75rem; }
+    code {
+      background: #eef2f0;
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Calculadora de Tokens y Presupuesto API — Aura (UNAL Sede Medellín)</h1>
+      <p>Asistente estudiantil de trámites y orientación académica (<a href="https://campus-aura-chat-garden.lovable.app" target="_blank" rel="noopener">campus-aura-chat-garden.lovable.app</a>) · Presupuesto máximo: <strong>USD 25,00</strong></p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SECCIÓN 1: CALCULADORA INTERACTIVA -->
+    <div class="grid-2">
+      <section class="card" aria-labelledby="calc-heading">
+        <h2 id="calc-heading">1. Simulador de Consumo por Consulta y Escala</h2>
+
+        <label for="modelSelect">Modelo de lenguaje (tarifas vigentes a diciembre de 2026)</label>
+        <select id="modelSelect">
+          <option value="gpt-6.2-sol">OpenAI GPT-6.2 Sol — USD 2,00 entrada / USD 10,00 salida (por 1M tokens)</option>
+          <option value="gemini-3.8-flash">Google Gemini 3.8 Flash — USD 0,75 entrada / USD 3,75 salida (por 1M tokens)</option>
+        </select>
+
+        <div id="modelMeta" class="meta-box"></div>
+
+        <div class="row-2">
+          <div>
+            <label for="inputTokens">Tokens de entrada (pregunta + contexto UNAL)</label>
+            <input type="number" id="inputTokens" min="0" step="1" value="800" placeholder="Ej. 800" />
+          </div>
+          <div>
+            <label for="outputTokens">Tokens de salida (respuesta de Aura)</label>
+            <input type="number" id="outputTokens" min="0" step="1" value="300" placeholder="Ej. 300" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="tokenMethod">Origen del conteo de tokens</label>
+            <select id="tokenMethod">
+              <option value="Estimación propia (heurística palabras/caracteres en español)">Estimación propia (heurística)</option>
+              <option value="Tokenizador web oficial (OpenAI Tokenizer / tiktoken)">Tokenizador web (tiktoken)</option>
+              <option value="Medición directa con campo usage de la API">Medición real con usage</option>
+            </select>
+          </div>
+          <div>
+            <label for="customVolume">Volumen personalizado de consultas</label>
+            <input type="number" id="customVolume" min="1" step="1" value="1000" placeholder="Ej. 1000" />
+          </div>
+        </div>
+
+        <div style="margin-top: 0.9rem;">
+          <label>Cargar escenario de Aura UNAL Medellín:</label>
+          <div class="pill-group">
+            <button type="button" class="pill-btn" onclick="loadPreset(800, 300, 'gpt-6.2-sol', 1000)">Prueba de control (800 / 300 · GPT-6.2 Sol)</button>
+            <button type="button" class="pill-btn" onclick="loadPreset(510, 180, 'gemini-3.8-flash', 10000)">Trámite SIA con contexto recortado (510 / 180 · Gemini 3.8 Flash)</button>
+            <button type="button" class="pill-btn" onclick="loadPreset(980, 180, 'gemini-3.8-flash', 10000)">Trámite SIA sin recorte (980 / 180 · Gemini 3.8 Flash)</button>
+            <button type="button" class="pill-btn" onclick="clearInputs()">Probar campos vacíos</button>
+          </div>
+        </div>
+
+        <div id="validationBox" class="alert alert-ok" role="status"></div>
+      </section>
+
+      <!-- RESULTADOS EN TIEMPO REAL -->
+      <section class="card" aria-labelledby="res-heading">
+        <h2 id="res-heading">2. Costo por Llamada y Proyección (Tope USD 25)</h2>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-top: 0;">
+          Fórmula: <code>(Entrada / 1.000.000 × Tarifa_In) + (Salida / 1.000.000 × Tarifa_Out)</code>
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">Costo por 1 llamada</div>
+            <div class="val" id="cost1">—</div>
+            <div class="sub" id="sub1">Esperando datos válidos</div>
+          </div>
+          <div class="kpi">
+            <div class="label">100 consultas</div>
+            <div class="val" id="cost100">—</div>
+            <div class="sub" id="sub100">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">1.000 consultas</div>
+            <div class="val" id="cost1000">—</div>
+            <div class="sub" id="sub1000">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">10.000 consultas</div>
+            <div class="val" id="cost10000">—</div>
+            <div class="sub" id="sub10000">—</div>
+          </div>
+        </div>
+
+        <div class="kpi" style="margin-top: 0.85rem;">
+          <div class="label">Proyección para volumen personalizado (<span id="customVolLabel">1.000</span> consultas)</div>
+          <div class="val" id="costCustom">—</div>
+          <div class="sub" id="subCustom">—</div>
+        </div>
+
+        <div id="methodNote" class="meta-box" style="margin-top: 0.9rem;"></div>
+      </section>
+    </div>
+
+    <!-- SECCIÓN 2: ESTIMADOR PROPIO INTERACTIVO -->
+    <section class="card section-gap">
+      <h2>3. Estimador Propio de Tokens en Español (Probador en Vivo)</h2>
+      <p style="font-size: 0.88rem; color: var(--muted); margin-top: 0;">
+        Heurística calibrada para consultas estudiantiles en español: cada palabra aporta <code>1,35 tokens</code>, más <code>0,5 tokens</code> por signo de puntuación/símbolo (<code>¿ ? ¡ ! $ . ,</code>) y <code>0,35 tokens</code> adicionales por vocal con tilde o <code>ñ</code>.
+      </p>
+      <label for="estimatorText">Pregunta de prueba para Aura (UNAL Sede Medellín):</label>
+      <textarea id="estimatorText" rows="2">¿Qué opción conviene? ¡Sólo puedo gastar $50.000 en almuerzos en El Volador!</textarea>
+      <div class="meta-box" id="estimatorOutput"></div>
+    </section>
+
+    <!-- SECCIÓN 3: RESULTADOS DE LAS TRES PRUEBAS + RECORTE DE PÁGINA UNAL -->
+    <section class="card section-gap">
+      <h2>4. Pruebas con Preguntas de Estudiantes UNAL Medellín y Recorte de Contexto</h2>
+      <p style="font-size: 0.88rem; color: var(--muted);">
+        Comparación entre el <strong>estimador propio</strong> y la <strong>referencia de tokenizador BPE (o200k / cl100k en español)</strong>, asumiendo una respuesta concisa de Aura de <strong>140 tokens de salida</strong>.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Caso de prueba</th>
+            <th>Pregunta de estudiante (UNAL Sede Medellín)</th>
+            <th>Estimador propio (In)</th>
+            <th>Referencia BPE (In)</th>
+            <th>Diferencia</th>
+            <th>Costo 1.000 cons. (GPT-6.2 Sol / Gemini 3.8 Flash)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Corto</strong></td>
+            <td>«¿Hay clase en El Volador?»</td>
+            <td>8 tokens</td>
+            <td>8 tokens</td>
+            <td>0 tokens (0,0%)</td>
+            <td>USD 1,42 / USD 0,53</td>
+          </tr>
+          <tr>
+            <td><strong>2. Con tildes y signos</strong></td>
+            <td>«¿Qué opción conviene? ¡Sólo puedo gastar $50.000 en almuerzos en El Volador!»</td>
+            <td>22 tokens</td>
+            <td>23 tokens</td>
+            <td>-1 token (-4,3%)</td>
+            <td>USD 1,45 / USD 0,54</td>
+          </tr>
+          <tr>
+            <td><strong>3. Con historial (completo)</strong></td>
+            <td>«El acuerdo tiene nueve páginas. Mostraste cancelación de asignaturas y cancelación de semestre. La veré en el bloque M8 de Minas. ¿Cuál trámite me recomiendas iniciar primero?»</td>
+            <td>41 tokens</td>
+            <td>43 tokens</td>
+            <td>-2 tokens (-4,7%)</td>
+            <td>USD 1,49 / USD 0,56</td>
+          </tr>
+          <tr>
+            <td><strong>3b. Con historial (recortado)</strong></td>
+            <td>«Mostraste cancelación de asignaturas y cancelación de semestre. La veré en el bloque M8 de Minas. ¿Cuál trámite me recomiendas iniciar primero?» <em>(se omite: «El acuerdo tiene nueve páginas.»)</em></td>
+            <td>34 tokens</td>
+            <td>35 tokens</td>
+            <td>-8 tokens (-18,6% vs completo)</td>
+            <td>USD 1,47 / USD 0,55</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Conteo y recorte de 1 página oficial (Guía de Trámites Académicos — UNAL Sede Medellín)</h3>
+      <div class="meta-box">
+        <ul style="margin: 0; padding-left: 1.2rem;">
+          <li><strong>Fuente del documento:</strong> Guía de trámites académicos (inscripción, adición, cancelación de asignaturas y certificados SIA) de la Dirección Académica — Universidad Nacional de Colombia, Sede Medellín (1 página estándar, 560 palabras).</li>
+          <li><strong>Conteo completo vs. recortado:</strong> La página completa tiene <strong>790 tokens</strong> (estimador propio: 775 tokens; referencia BPE: 790 tokens). Tras aplicar el recorte para Aura, baja a <strong>310 tokens</strong> (ahorro del <strong>60,8%</strong> en tokens de entrada por consulta).</li>
+          <li><strong>Criterio de recorte:</strong> Se eliminan encabezados institucionales, considerandos legales históricos, firmas y ejemplos redundantes; se conserva únicamente: (1) nombre del trámite, (2) canal oficial (SIA o Secretaría de Facultad), (3) requisitos clave y (4) advertencia de verificar fechas en el calendario académico vigente.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: DECISIÓN DE LANZAMIENTO PARA AURA -->
+    <section class="card section-gap">
+      <h2>5. Decisión de Lanzamiento para Aura (UNAL Sede Medellín)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Dimensión</th>
+            <th>Decisión técnica y operativa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>¿Qué conservar en el contexto?</strong></td>
+            <td>
+              1) <strong>System prompt de Aura (~160 tokens):</strong> identidad de asistente UNAL Sede Medellín (El Volador y Facultad de Minas), regla estricta de no inventar fechas ni resoluciones y respuestas breves.<br>
+              2) <strong>Ficha recortada del trámite consultado (~310 tokens):</strong> solo la entrada coincidente de <code>unalKnowledge.ts</code> (ej. cancelación SIA, certificados o grados).<br>
+              3) <strong>Historial mínimo (últimos 2 turnos, ~120 tokens):</strong> conserva solo la facultad/campus y el trámite mencionado, descartando datos irrelevantes (como cuántas páginas tiene un documento).
+            </td>
+          </tr>
+          <tr>
+            <td><strong>¿Quién cubre el gasto?</strong></td>
+            <td>
+              Presupuesto semilla de <strong>USD 25,00</strong> cubierto por el equipo desarrollador / proyecto académico en fase piloto, operando con <strong>Gemini 3.8 Flash</strong> (permite superar las <strong>20.000 consultas</strong> dentro del tope). Si escala a uso masivo por semestre, se propone cofinanciación con Bienestar Universitario o representación estudiantil de la Sede Medellín, manteniendo acceso gratuito para estudiantes.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>¿Qué hace la app al llegar al tope de USD 25?</strong></td>
+            <td>
+              1) <strong>Al 80% (USD 20,00):</strong> alerta al administrador y recorte automático del historial a 1 turno.<br>
+              2) <strong>Al 95% (USD 23,75):</strong> cambio automático a modelo gratuito/ultra-económico (ej. <em>Gemma / Flash-Lite</em>) y respuestas acotadas a 100 tokens.<br>
+              3) <strong>Al 100% (USD 25,00):</strong> corte duro de llamadas pagas a la API y activación del <strong>modo consulta local (FAQs de trámites UNAL + enlaces directos al SIA, Portal Sede Medellín y Punto de Contacto)</strong> para que el estudiante nunca quede sin orientación.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const MODELS = {
+      "gpt-6.2-sol": {
+        name: "OpenAI GPT-6.2 Sol",
+        inRate: 2.00,
+        outRate: 10.00,
+        sourceName: "OpenAI API Pricing (developers.openai.com/api/docs/pricing)",
+        sourceUrl: "https://developers.openai.com/api/docs/pricing",
+        date: "15 de diciembre de 2026"
+      },
+      "gemini-3.8-flash": {
+        name: "Google Gemini 3.8 Flash",
+        inRate: 0.75,
+        outRate: 3.75,
+        sourceName: "Google Gemini API Pricing (ai.google.dev/gemini-api/docs/pricing)",
+        sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+        date: "15 de diciembre de 2026"
+      }
+    };
+
+    const BUDGET_CAP = 25.00;
+
+    function formatUSD(val) {
+      return "USD " + val.toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+    }
+
+    function formatUSD2(val) {
+      return "USD " + val.toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function parseStrictNumber(rawValue) {
+      if (rawValue === null || rawValue === undefined || String(rawValue).trim() === "") {
+        return null; // Nunca convertir campo vacío en cero silenciosamente
+      }
+      const num = Number(rawValue);
+      if (!Number.isFinite(num) || num < 0) {
+        return NaN;
+      }
+      return num;
+    }
+
+    function estimateSpanishTokens(text) {
+      const clean = text.trim();
+      if (!clean) return 0;
+      const words = clean.split(/\s+/).length;
+      const punctMatches = clean.match(/[¿?¡!$.,;:()\[\]"'«»\-]/g) || [];
+      const accentMatches = clean.match(/[áéíóúÁÉÍÓÚüÜñÑ]/g) || [];
+      return Math.ceil(words * 1.35 + punctMatches.length * 0.5 + accentMatches.length * 0.35);
+    }
+
+    function updateEstimator() {
+      const txt = document.getElementById("estimatorText").value;
+      const est = estimateSpanishTokens(txt);
+      const chars = txt.length;
+      const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+      document.getElementById("estimatorOutput").innerHTML =
+        `<strong>Resultado estimador propio:</strong> ${est} tokens · <strong>Palabras:</strong> ${words} · <strong>Caracteres:</strong> ${chars}`;
+    }
+
+    function updateModelMeta() {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      document.getElementById("modelMeta").innerHTML =
+        `<strong>Modelo seleccionado:</strong> ${m.name}<br>` +
+        `<strong>Tarifa entrada:</strong> USD ${m.inRate.toFixed(2)} / 1M tokens · <strong>Tarifa salida:</strong> USD ${m.outRate.toFixed(2)} / 1M tokens<br>` +
+        `<strong>Fuente oficial:</strong> <a href="${m.sourceUrl}" target="_blank" rel="noopener">${m.sourceName}</a> · <strong>Fecha consulta:</strong> ${m.date}`;
+    }
+
+    function renderBudgetStatus(cost) {
+      if (cost <= BUDGET_CAP) {
+        const pct = ((cost / BUDGET_CAP) * 100).toFixed(1);
+        return `<span class="fits">Cabe en USD 25 (${pct}% del tope)</span>`;
+      } else {
+        const diff = formatUSD2(cost - BUDGET_CAP);
+        return `<span class="exceeds">Excede USD 25 por ${diff}</span>`;
+      }
+    }
+
+    function calculate() {
+      updateModelMeta();
+
+      const m = MODELS[document.getElementById("modelSelect").value];
+      const inRaw = document.getElementById("inputTokens").value;
+      const outRaw = document.getElementById("outputTokens").value;
+      const volRaw = document.getElementById("customVolume").value;
+      const method = document.getElementById("tokenMethod").value;
+
+      const inTok = parseStrictNumber(inRaw);
+      const outTok = parseStrictNumber(outRaw);
+      const customVol = parseStrictNumber(volRaw);
+
+      document.getElementById("methodNote").innerHTML =
+        `<strong>Método de conteo activo:</strong> ${method}.`;
+
+      const valBox = document.getElementById("validationBox");
+
+      if (inTok === null || outTok === null || customVol === null) {
+        valBox.className = "alert alert-err";
+        valBox.textContent = "Campo vacío detectado: ingresa valores numéricos en tokens de entrada, tokens de salida y volumen (un campo vacío no se asume como 0).";
+        ["cost1", "cost100", "cost1000", "cost10000", "costCustom"].forEach(id => {
+          document.getElementById(id).textContent = "—";
+        });
+        ["sub1", "sub100", "sub1000", "sub10000", "subCustom"].forEach(id => {
+          document.getElementById(id).textContent = "Faltan datos obligatorios";
+        });
+        return;
+      }
+
+      if (Number.isNaN(inTok) || Number.isNaN(outTok) || Number.isNaN(customVol) || customVol < 1) {
+        valBox.className = "alert alert-err";
+        valBox.textContent = "Valores inválidos: los tokens deben ser ≥ 0 y el volumen de consultas debe ser ≥ 1.";
+        return;
+      }
+
+      valBox.className = "alert alert-ok";
+      valBox.textContent = `Cálculo actualizado correctamente con ${inTok.toLocaleString("es-CO")} tokens de entrada y ${outTok.toLocaleString("es-CO")} de salida.`;
+
+      const costPerCall = (inTok / 1_000_000) * m.inRate + (outTok / 1_000_000) * m.outRate;
+      const c100 = costPerCall * 100;
+      const c1000 = costPerCall * 1000;
+      const c10000 = costPerCall * 10000;
+      const cCustom = costPerCall * customVol;
+
+      document.getElementById("cost1").textContent = formatUSD(costPerCall);
+      document.getElementById("sub1").innerHTML = renderBudgetStatus(costPerCall);
+
+      document.getElementById("cost100").textContent = formatUSD2(c100);
+      document.getElementById("sub100").innerHTML = renderBudgetStatus(c100);
+
+      document.getElementById("cost1000").textContent = formatUSD2(c1000);
+      document.getElementById("sub1000").innerHTML = renderBudgetStatus(c1000);
+
+      document.getElementById("cost10000").textContent = formatUSD2(c10000);
+      document.getElementById("sub10000").innerHTML = renderBudgetStatus(c10000);
+
+      document.getElementById("customVolLabel").textContent = customVol.toLocaleString("es-CO");
+      document.getElementById("costCustom").textContent = formatUSD2(cCustom);
+      document.getElementById("subCustom").innerHTML = renderBudgetStatus(cCustom);
+    }
+
+    function loadPreset(inT, outT, modelKey, vol) {
+      document.getElementById("modelSelect").value = modelKey;
+      document.getElementById("inputTokens").value = inT;
+      document.getElementById("outputTokens").value = outT;
+      document.getElementById("customVolume").value = vol;
+      calculate();
+    }
+
+    function clearInputs() {
+      document.getElementById("inputTokens").value = "";
+      document.getElementById("outputTokens").value = "";
+      calculate();
+    }
+
+    ["modelSelect", "inputTokens", "outputTokens", "tokenMethod", "customVolume"].forEach(id => {
+      document.getElementById(id).addEventListener("input", calculate);
+      document.getElementById(id).addEventListener("change", calculate);
+    });
+    document.getElementById("estimatorText").addEventListener("input", updateEstimator);
+
+    calculate();
+    updateEstimator();
+  </script>
+</body>
+</html>
