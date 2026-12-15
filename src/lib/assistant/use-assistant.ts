@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { askAura, getFreeModels } from "./ai.functions";
 import { DEFAULT_MODEL, type FreeModel } from "./free-models";
-import { makeUserMessage, respond, titleFrom, uid, withModelText } from "./engine";
+import { makeUserMessage, needsModel, respond, titleFrom, uid, withModelText } from "./engine";
 import { seedConversations } from "./seed";
 import { PIPELINE_STEPS, type Conversation, type ReviewMessage, type UserMessage } from "./types";
 
@@ -73,7 +73,7 @@ export function useAssistant() {
       timers.current.push(
         setTimeout(async () => {
           let reply = respond(user, { forceError });
-          if (reply.kind === "answer" && reply.coverage !== "official") {
+          if (reply.kind === "answer" && needsModel(reply)) {
             try {
               const r = await ask({ data: { query: user.anon.redacted, model: modelRef.current } });
               reply =

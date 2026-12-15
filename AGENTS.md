@@ -34,3 +34,4 @@ use the editor.
 - Non-official answers come from OpenRouter free models via `@openrouter/sdk` in `ai.server.ts`; the free rule lives in `free-models.ts` and is re-checked server-side before each call. Why: user requires zero-cost models only and the key stays server-side.
 - Conversations persist in localStorage. Why: prototype without accounts.
 - Curated Aura reference data lives in `src/data/unalKnowledge.ts`; matching and response rules stay pure in `src/lib/assistant/`. Why: separates editable institutional content from testable assistant behavior.
+- Structured academic reference entries are answered locally before broad official keyword matches, after human-review checks; complete reference replies bypass model calls. Why: keeps procedural guidance short and prevents unconfirmed dates or requirements from replacing it.

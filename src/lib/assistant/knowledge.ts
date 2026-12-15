@@ -36,6 +36,7 @@ export interface Link {
 export const PORTALS = {
   sede: { label: "Portal Sede Medellín", url: "https://medellin.unal.edu.co/" },
   contacto: { label: "Punto de Contacto", url: "https://puntodecontacto.medellin.unal.edu.co/" },
+  sia: { label: "SIA", url: "https://sia.unal.edu.co/" },
   legal: { label: "Régimen Legal UNAL", url: "https://legal.unal.edu.co/rlunal/home/index.jsp" },
   calendarios: {
     label: "Calendarios de la Sede",

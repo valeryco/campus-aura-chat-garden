@@ -9,3 +9,7 @@
 - [x] Crear `src/data/unalKnowledge.ts` e inyectar coincidencias locales en el flujo de respuesta
 - [x] Distinguir «Base de referencia Aura» de «Sin documentos de respaldo»
 - [x] Probar las reglas nuevas y la conversación en el navegador
+
+- [ ] Ampliar trámites académicos con entradas estructuradas y orientación sin plazos ni requisitos no confirmados
+- [ ] Garantizar respuestas breves con enlaces Portal, Punto de Contacto y SIA
+- [ ] Probar coincidencias de trámites, prioridad de respuesta y conversación en navegador

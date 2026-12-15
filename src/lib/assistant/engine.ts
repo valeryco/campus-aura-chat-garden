@@ -1,6 +1,6 @@
 import { anonymize } from "./anonymize";
 import { classifyReview } from "./classify";
-import { findGeneral, findKnowledge, INSUFFICIENT } from "./knowledge";
+import { findGeneral, findKnowledge, INSUFFICIENT, PORTALS } from "./knowledge";
 import { findUnalKnowledge } from "./local-knowledge";
 import type { AssistantMessage, UserMessage } from "./types";
 
@@ -31,6 +31,20 @@ export function respond(
     return { ...base, kind: "error", trace: { piiCount, review: null, sourcesCount: 0 } };
   }
   const trace = (n: number) => ({ piiCount, review: null, sourcesCount: n });
+  const local = findUnalKnowledge(query);
+  if (local?.academic) {
+    return {
+      ...base,
+      kind: "answer",
+      coverage: "reference",
+      paragraphs: [local.academic.start, local.academic.verify, local.academic.caution],
+      sources: [],
+      notices: [],
+      unverified: [],
+      suggestions: [PORTALS.sede, PORTALS.contacto, PORTALS.sia],
+      trace: trace(0),
+    };
+  }
   const kb = findKnowledge(query);
   if (kb) {
     return {
@@ -45,7 +59,6 @@ export function respond(
       trace: trace(kb.sources.length),
     };
   }
-  const local = findUnalKnowledge(query);
   if (local) {
     return {
       ...base,
@@ -89,6 +102,7 @@ export function respond(
 /** Respuesta del modelo de IA: orientación general, siempre marcada como no verificada. */
 export function withModelText(reply: AssistantMessage, text: string): AssistantMessage {
   if (reply.kind !== "answer" || reply.coverage === "official") return reply;
+  if (reply.coverage === "reference" && reply.paragraphs.length > 0) return reply;
   const paragraphs = text.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
   if (reply.coverage === "reference") {
     return { ...reply, paragraphs, unverified: [] };
@@ -100,6 +114,12 @@ export function withModelText(reply: AssistantMessage, text: string): AssistantM
     unverified: paragraphs,
     suggestions: reply.suggestions.length ? reply.suggestions : INSUFFICIENT.suggestions,
   };
+}
+
+/** Complete local reference answers do not need a model call. */
+export function needsModel(reply: AssistantMessage): boolean {
+  return reply.kind === "answer" && reply.coverage !== "official" &&
+    !(reply.coverage === "reference" && reply.paragraphs.length > 0);
 }
 
 export function titleFrom(text: string): string {
