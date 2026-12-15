@@ -125,13 +125,13 @@ export function AnswerBlock({ msg }: { msg: AnswerMessage }) {
       <p
         className={cn(
           "flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-5",
-          hasSources
+          hasSources || msg.coverage === "reference"
             ? "border-source/20 bg-source-soft text-source-foreground"
             : "border-review/40 bg-review-soft text-review-foreground",
         )}
       >
-        {hasSources ? <Info className="mt-0.5 size-3.5 shrink-0" /> : <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />}
-        {sourcesDisclaimer(msg.sources)}
+        {hasSources || msg.coverage === "reference" ? <Info className="mt-0.5 size-3.5 shrink-0" /> : <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />}
+        {sourcesDisclaimer(msg.sources, msg.coverage)}
       </p>
 
       <div className="flex flex-wrap items-center gap-1">
@@ -152,7 +152,7 @@ export function AnswerBlock({ msg }: { msg: AnswerMessage }) {
           <ThumbsDown />
         </IconAction>
         <div className="ml-1">
-          <TraceDetails trace={msg.trace} />
+          <TraceDetails trace={msg.trace} coverage={msg.coverage} />
         </div>
       </div>
 
@@ -172,6 +172,7 @@ function hostOf(url: string) {
 function CoverageBadge({ coverage }: { coverage: AnswerMessage["coverage"] }) {
   const map = {
     official: { icon: BadgeCheck, text: "Información oficial de la Universidad", cls: "border-source/30 bg-source-soft text-source-foreground" },
+    reference: { icon: BookOpen, text: "Base de referencia Aura", cls: "border-source/30 bg-source-soft text-source-foreground" },
     general: { icon: AlertTriangle, text: "Sin documentos de respaldo", cls: "border-review/40 bg-review-soft text-review-foreground" },
     insufficient: { icon: SearchX, text: "Información oficial insuficiente", cls: "border-review/40 bg-review-soft text-review-foreground" },
   } as const;

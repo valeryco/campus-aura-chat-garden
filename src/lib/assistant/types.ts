@@ -26,10 +26,11 @@ interface AssistantBase {
 
 /**
  * official: respaldada por fuentes institucionales.
+ * reference: apoyada en la base local de referencia Aura.
  * general: orientación general sin fuentes (no verificada).
  * insufficient: no hay información oficial suficiente; no se inventa respuesta.
  */
-export type Coverage = "official" | "general" | "insufficient";
+export type Coverage = "official" | "reference" | "general" | "insufficient";
 
 export interface Notice {
   type: "discrepancia" | "vigencia";

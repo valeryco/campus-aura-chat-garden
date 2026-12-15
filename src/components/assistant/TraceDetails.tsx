@@ -1,10 +1,10 @@
 import { ChevronDown, FileText, ShieldCheck, UserRound } from "lucide-react";
 import { useState } from "react";
 import { REVIEW_LABELS } from "@/lib/assistant/classify";
-import type { Trace } from "@/lib/assistant/types";
+import type { Coverage, Trace } from "@/lib/assistant/types";
 import { cn } from "@/lib/utils";
 
-export function TraceDetails({ trace, failed }: { trace: Trace; failed?: boolean }) {
+export function TraceDetails({ trace, failed, coverage }: { trace: Trace; failed?: boolean; coverage?: Coverage }) {
   const [open, setOpen] = useState(false);
   const rows = [
     {
@@ -22,11 +22,13 @@ export function TraceDetails({ trace, failed }: { trace: Trace; failed?: boolean
       label: "Fuentes",
       value: failed
         ? "No se completó la búsqueda"
-        : trace.review
-          ? "No aplica"
-          : trace.sourcesCount === 0
-            ? "Sin documentos de respaldo"
-            : `${trace.sourcesCount} documento${trace.sourcesCount > 1 ? "s" : ""}`,
+          : trace.review
+            ? "No aplica"
+            : coverage === "reference"
+              ? "Base de referencia Aura"
+              : trace.sourcesCount === 0
+                ? "Sin documentos de respaldo"
+                : `${trace.sourcesCount} documento${trace.sourcesCount > 1 ? "s" : ""}`,
     },
   ];
   return (

@@ -5,3 +5,7 @@
 - [x] Mostrar solo modelos :free de texto con entrada y salida a cero, validados también en el servidor
 - [x] Añadir selector, carga durante la respuesta y errores de disponibilidad, límite y conexión
 - [x] Probar la conversación real y los errores sin cambiar el diseño ni las funciones existentes
+- [x] Actualizar las instrucciones del modelo: El Volador y Minas, respuestas breves y cero datos institucionales inventados
+- [x] Crear `src/data/unalKnowledge.ts` e inyectar coincidencias locales en el flujo de respuesta
+- [x] Distinguir «Base de referencia Aura» de «Sin documentos de respaldo»
+- [x] Probar las reglas nuevas y la conversación en el navegador

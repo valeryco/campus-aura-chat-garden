@@ -1,14 +1,23 @@
 import { OpenRouter } from "@openrouter/sdk";
 import { ConnectionError, RequestTimeoutError } from "@openrouter/sdk/models/errors";
 import { pickFreeModels, type AiErrorReason, type CatalogModel, type FreeModel } from "./free-models";
+import { findUnalKnowledge } from "./local-knowledge";
 
 const INSTRUCTIONS = `Eres Aura, asistente académico para estudiantes de la Universidad Nacional de Colombia, Sede Medellín.
-Responde en español, claro y breve (máximo 3 párrafos cortos, texto plano sin markdown).
-Reglas:
-- No tienes acceso a internet ni al portal medellin.unal.edu.co: nunca digas que consultaste fuentes.
-- No inventes fechas, tarifas, plazos, normas ni trámites específicos de la UNAL. Si la pregunta los requiere, dilo con honestidad y recomienda consultar el portal oficial o la dependencia correspondiente.
-- Para preguntas generales (ciencia, cultura, estudio) da orientación general y precisa.
-- El texto puede contener marcadores como [NOMBRE] o [DOCUMENTO]: son datos anonimizados, no intentes deducirlos.`;
+Reconoce que El Volador es el campus principal de la Sede Medellín y que la Facultad de Minas es su otro espacio académico principal.
+Responde en español, de forma breve y directa: máximo 2 párrafos cortos, texto plano sin markdown.
+Ve directo a la respuesta, sin repetir advertencias sobre tu acceso a internet ni tus limitaciones técnicas.
+Nunca inventes fechas, horarios, normativas, tarifas, plazos, requisitos ni trámites de la UNAL. Si un dato institucional no está en el contexto proporcionado, indica que debe verificarse en el canal oficial correspondiente, sin añadir cifras ni condiciones.
+No afirmes que consultaste internet, el portal universitario o documentos que no se te hayan proporcionado.
+Cuando recibas contexto de la Base de referencia Aura, úsalo como apoyo para la parte institucional, no lo amplíes con suposiciones y no lo presentes como un documento oficial.
+Para preguntas generales (ciencia, cultura, estudio) da orientación general y precisa.
+El texto puede contener marcadores como [NOMBRE] o [DOCUMENTO]: son datos anonimizados, no intentes deducirlos.`;
+
+function instructionsFor(query: string): string {
+  const entry = findUnalKnowledge(query);
+  if (!entry) return INSTRUCTIONS;
+  return `${INSTRUCTIONS}\n\nBase de referencia Aura para esta consulta:\nPregunta frecuente: ${entry.question}\nContexto: ${entry.answer}`;
+}
 
 let cache: { at: number; models: FreeModel[] } | null = null;
 
@@ -49,7 +58,7 @@ export async function askModel(
         model,
         stream: false,
         messages: [
-          { role: "system", content: INSTRUCTIONS },
+          { role: "system", content: instructionsFor(query) },
           { role: "user", content: query },
         ],
       },

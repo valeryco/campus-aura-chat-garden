@@ -1,6 +1,7 @@
 import { anonymize } from "./anonymize";
 import { classifyReview } from "./classify";
 import { findGeneral, findKnowledge, INSUFFICIENT } from "./knowledge";
+import { findUnalKnowledge } from "./local-knowledge";
 import type { AssistantMessage, UserMessage } from "./types";
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -44,6 +45,20 @@ export function respond(
       trace: trace(kb.sources.length),
     };
   }
+  const local = findUnalKnowledge(query);
+  if (local) {
+    return {
+      ...base,
+      kind: "answer",
+      coverage: "reference",
+      paragraphs: [],
+      sources: [],
+      notices: [],
+      unverified: [],
+      suggestions: [],
+      trace: trace(0),
+    };
+  }
   const general = findGeneral(query);
   if (general) {
     return {
@@ -74,11 +89,15 @@ export function respond(
 /** Respuesta del modelo de IA: orientación general, siempre marcada como no verificada. */
 export function withModelText(reply: AssistantMessage, text: string): AssistantMessage {
   if (reply.kind !== "answer" || reply.coverage === "official") return reply;
+  const paragraphs = text.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
+  if (reply.coverage === "reference") {
+    return { ...reply, paragraphs, unverified: [] };
+  }
   return {
     ...reply,
     coverage: "general",
     paragraphs: [],
-    unverified: text.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean),
+    unverified: paragraphs,
     suggestions: reply.suggestions.length ? reply.suggestions : INSUFFICIENT.suggestions,
   };
 }
