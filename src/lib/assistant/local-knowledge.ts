@@ -16,9 +16,12 @@ export function findUnalKnowledge(text: string): UnalKnowledgeEntry | null {
 
   for (const entry of UNAL_KNOWLEDGE) {
     const score = entry.keywords
-      .filter((keyword) => query.includes(normalize(keyword)))
+      .filter((keyword) => (` ${query.replace(/[^a-z0-9 ]/g, " ")} `).includes(` ${normalize(keyword)} `))
       .reduce((total, keyword) => total + normalize(keyword).length, 0);
-    if (score > 0 && (best === null || score > best.score)) best = { entry, score };
+    const priority = entry.academic && entry.id !== "tramites" ? 1000 : 0;
+    if (score > 0 && (best === null || score + priority > best.score)) {
+      best = { entry, score: score + priority };
+    }
   }
 
   return best?.entry ?? null;

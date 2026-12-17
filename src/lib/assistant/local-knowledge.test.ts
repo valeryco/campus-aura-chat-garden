@@ -88,4 +88,9 @@ describe("trámites académicos", () => {
     expect(needsModel(respond(makeUserMessage("¿Qué es El Volador?")))).toBe(true);
     expect(needsModel(respond(makeUserMessage("Dame consejos para estudiar en parciales")))).toBe(true);
   });
+
+  it("prioriza el trámite específico aunque la consulta mencione calendario o campus", () => {
+    expect(findUnalKnowledge("¿Cómo solicito homologación en El Volador según calendario académico del semestre?")?.id).toBe("homologaciones");
+    expect(findUnalKnowledge("¿Qué calendario tienen los posgrados?")?.id).toBe("calendario");
+  });
 });
